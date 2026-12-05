@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Formal lint with fvlint (https://github.com/tm-treehouse/fvlint): one job
+# per configuration in fvlint/fvlint.toml.  Findings show as annotations on
+# the RTL, the job summary has the table, and the results (with every
+# counterexample trace) are uploaded.  See fvlint/README.md.
+#
+# small and maxperf run on every push and pull request.  opentitan (CHERIoT,
+# lockstep, instruction cache) has about 200 checks and takes a few hours on
+# a GitHub runner, so it runs weekly and on demand (Actions > fvlint > Run
+# workflow), together with the other two.
+name: fvlint
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+jobs:
+  fvlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.config == 'opentitan' && 330 || 90 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every configuration on a schedule or by hand, the quick two otherwise.
+        config: ${{ fromJSON(contains('schedule workflow_dispatch', github.event_name) && '["small", "maxperf", "opentitan"]' || '["small", "maxperf"]') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: tm-treehouse/fvlint@v0.8.0
+        with:
+          config: fvlint/fvlint.toml
+          configs: ${{ matrix.config }}
+          args: -j 4

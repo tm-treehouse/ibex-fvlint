@@ -1,3 +1,11 @@
+> **This fork is a showcase for [fvlint](https://github.com/tm-treehouse/fvlint)**,
+> formal lint for RTL: it finds counters, `case` statements, shifts, bus
+> handshakes and state machines in Ibex and proves a small property about
+> each one, in CI. Everything for it is in [`fvlint/`](fvlint/README.md),
+> which explains what was checked and what it found. The rest of this
+> repository is [lowRISC's Ibex](https://github.com/lowRISC/ibex), unchanged
+> apart from one line in `rtl/ibex_top.sv`.
+
 [Ibex OpenTitan configuration Nightly Regression](https://ibex.reports.lowrisc.org/opentitan/latest/report.html)
 <a href="https://ibex.reports.lowrisc.org/opentitan/latest/report.html">
   <img src="https://ibex.reports.lowrisc.org/opentitan/latest/summary.svg">

@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Reviewed fvlint findings of the small configuration, one line each, with the reason.
+
+# Performance counters wrap by design: software can write them (CSR writes),
+# and the RISC-V spec has them wrap at their width.
+counter_overflow:u_ibex_core.cs_registers_i.mcycle_counter_i.counter     # mcycle: wraps by design
+counter_overflow:u_ibex_core.cs_registers_i.minstret_counter_i.counter   # minstret: wraps by design
+
+# Load/store unit states for CHERIoT capability accesses: unreachable with
+# CHERIoT off (BaseIsa = RV32I in this configuration).
+fsm_unreachable:u_ibex_core.load_store_unit_i.ls_fsm_cs=*   # CHERIoT capability states, CHERIoT is off
+
+# The divider's counter decrements every cycle by default and is reloaded
+# before each division (ibex_multdiv_fast.sv:413 and :450); outside a
+# division it wraps and nothing reads it.
+counter_underflow:u_ibex_core.ex_block_i.gen_multdiv_fast.multdiv_i.div_counter_q   # free-running decrement, reloaded per division

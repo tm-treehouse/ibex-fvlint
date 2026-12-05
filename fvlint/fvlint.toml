@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# fvlint (https://github.com/tm-treehouse/fvlint) on Ibex: one configuration
+# per parameter set in ibex_configs.yaml that fvlint runs here.  Logic a
+# parameter switches off can't be checked, so the core runs once per set.
+#
+#   fvlint --config fvlint/fvlint.toml                # every configuration
+#   fvlint --config fvlint/fvlint.toml small -j 4     # one of them
+out = "fvlint_out"
+
+[defaults]
+top = "ibex_top"
+frontend = "slang"
+filelists_rel = ["ibex_top.f"]
+defines = ["SYNTHESIS"]
+assume = "assume/env.sv"
+# The data bus's request: data_wdata_o is left out, since it means nothing
+# for a load (see README.md).
+handshakes = ["data_req_o,data_gnt_i,data_addr_o,data_we_o,data_be_o,data_tag_o"]
+
+[config.small]
+waivers = "waivers/small.txt"
+
+[config.small.params]
+BaseIsa = "ibex_pkg::BaseIsaRV32I"
+RV32M = "ibex_pkg::RV32MFast"
+RV32B = "ibex_pkg::RV32BNone"
+RV32ZC = "ibex_pkg::RV32Zca"
+MHPMCounterNum = 0
+MHPMCounterWidth = 40
+
+[config.opentitan]
+waivers = "waivers/opentitan.txt"
+
+[config.opentitan.params]
+BaseIsa = "ibex_pkg::BaseIsaRV32IorCHERIoT"
+RV32M = "ibex_pkg::RV32MSingleCycle"
+RV32B = "ibex_pkg::RV32BFull"
+RV32ZC = "ibex_pkg::RV32ZcaZcbZcmp"
+BranchTargetALU = 1
+WritebackStage = 1
+ICache = 1
+ICacheECC = 1
+DbgTriggerEn = 1
+DbgHwBreakNum = 4
+SecureIbex = 1
+PMPEnable = 1
+PMPGranularity = 0
+PMPNumRegions = 16
+MHPMCounterNum = 2
+MHPMCounterWidth = 32
+
+[config.maxperf]
+waivers = "waivers/maxperf.txt"
+
+[config.maxperf.params]
+BaseIsa = "ibex_pkg::BaseIsaRV32I"
+RV32M = "ibex_pkg::RV32MSingleCycle"
+RV32B = "ibex_pkg::RV32BNone"
+RV32ZC = "ibex_pkg::RV32ZcaZcbZcmp"
+BranchTargetALU = 1
+WritebackStage = 1

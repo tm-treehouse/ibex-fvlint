@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Reviewed fvlint findings of the opentitan configuration, one line each, with the reason.
+# With SecureIbex the lockstep shadow core (gen_lockstep.u_ibex_lockstep.u_shadow_core)
+# repeats every finding of the main core (u_ibex_core): the leading * covers both.
+
+# Performance counters wrap by design: software can write them (CSR writes),
+# and the RISC-V spec has them wrap at their width.
+counter_overflow:*cs_registers_i.mcycle_counter_i.counter      # mcycle: wraps by design
+counter_overflow:*cs_registers_i.minstret_counter_i.counter    # minstret: wraps by design
+counter_overflow:*cs_registers_i.gen_cntrs*.gen_imp.mcounters_variable_i.counter_q   # mhpmcounters: wrap by design
+
+# Zcmp cm.pop: while loading the last register (cm_rlist_q == 4) the stack
+# offset is decremented once more, from 0 to 31 (ibex_compressed_decoder.sv:731).
+# The sequencer moves on to adjusting SP, which doesn't read the offset, and
+# the next cm.pop starts it afresh.
+counter_underflow:*if_stage_i.compressed_decoder_i.cm_sp_offset_q   # wraps after the last register; unused
+
+# cheriot_set_address: repr_mask = {24{1'b1}} << exp5 is meant to be zero
+# when exp5 == 24, a capability covering the whole address space (the
+# comment at ibex_cheriot_pkg.sv:420 says so).  One check per use of the
+# function.
+shift_range:ibex_cheriot_pkg.sv:420*   # shifts every bit out on purpose: exp5 == 24 is the full range
+
+# SecureIbex: the shadow core's reset is released once, LockstepOffset
+# cycles after reset (ibex_lockstep.sv:171), and its multi-bit flag stays On
+# until the next reset; so does the comparison enable that follows it.
+fsm_trap:gen_lockstep.u_ibex_lockstep.u_prim_rst_shadow_set_flop.q_o=*   # set once after reset, by design
